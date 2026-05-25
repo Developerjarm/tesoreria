@@ -1,0 +1,2635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SICC — Electrobello Tesorería</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Mono:wght@400;500&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+  
+  <!-- SheetJS CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <style>
+    /* ============== VARIABLES CSS ============== */
+    :root {
+      /* ── Fondos ── */
+      --bg-primary: #F7F7F5;
+      --bg-surface: #FFFFFF;
+      --bg-card: #FAFAF8;
+      --bg-sidebar: #1C1C1C;
+      --bg-header: #1C1C1C;
+
+      /* ── Amarillo corporativo Electrobello ── */
+      --accent: #F5C800;
+      --accent-hover: #E0B600;
+      --accent-light: #FFF8CC;
+      --accent-text: #1C1C1C;
+
+      /* ── Estados funcionales ── */
+      --success: #2E7D32;
+      --success-bg: #E8F5E9;
+      --error: #C62828;
+      --error-bg: #FFEBEE;
+      --warning-fecha: #1565C0;
+      --warning-fecha-bg: #E3F2FD;
+      --warning-valor: #E65100;
+      --warning-valor-bg: #FFF3E0;
+      --warning-doble-bg: #FCE4EC;
+
+      /* ── Textos ── */
+      --text-primary: #1C1C1C;
+      --text-secondary: #555555;
+      --text-muted: #999999;
+      --text-on-dark: #FFFFFF;
+      --text-on-yellow: #1C1C1C;
+
+      /* ── Bordes y separadores ── */
+      --border: #E0E0E0;
+      --border-strong: #BDBDBD;
+      --border-accent: #F5C800;
+
+      /* ── Sombras ── */
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
+      --shadow-elevated: 0 4px 16px rgba(0, 0, 0, 0.12);
+      
+      --font-display: 'Nunito', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    /* ============== RESET & BASE ============== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: var(--font-display);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar personalizado */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #F0F0F0;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-hover);
+    }
+
+    /* ============== LOGO ELECTROBELLO ============== */
+    .logo-electrobello {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      user-select: none;
+    }
+
+    .logo-ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: #1C1C1C;
+      border: 3px solid #F5C800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+      box-shadow: 0 2px 12px rgba(245, 200, 0, 0.25);
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .logo-ring:hover {
+      box-shadow: 0 4px 20px rgba(245, 200, 0, 0.5);
+      transform: scale(1.05);
+    }
+
+    .logo-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      gap: 0;
+    }
+
+    .logo-electro {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 7px;
+      color: #9E9E9E;
+      letter-spacing: 0.3px;
+      text-transform: lowercase;
+      margin-bottom: -1px;
+    }
+
+    .logo-bello {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 900;
+      font-size: 16px;
+      color: #F5C800;
+      text-transform: lowercase;
+      letter-spacing: -0.5px;
+      line-height: 1;
+      position: relative;
+    }
+
+    .logo-reg {
+      font-size: 5px;
+      color: #F5C800;
+      vertical-align: super;
+      font-weight: 400;
+    }
+
+    .logo-slogan {
+      font-family: 'Dancing Script', cursive, 'Georgia', serif;
+      font-size: 5.5px;
+      color: #FFFFFF;
+      font-weight: 600;
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    /* Variante grande — Header principal (80px) */
+    .logo-electrobello.logo-lg .logo-ring {
+      width: 80px;
+      height: 80px;
+      border-width: 4px;
+      padding: 7px;
+    }
+
+    .logo-electrobello.logo-lg .logo-electro {
+      font-size: 10px;
+    }
+
+    .logo-electrobello.logo-lg .logo-bello {
+      font-size: 23px;
+    }
+
+    .logo-electrobello.logo-lg .logo-slogan {
+      font-size: 8px;
+    }
+
+    .logo-electrobello.logo-lg .logo-reg {
+      font-size: 7px;
+    }
+
+    /* Variante pequeña — Estado vacío / pie de página (40px) */
+    .logo-electrobello.logo-sm .logo-ring {
+      width: 40px;
+      height: 40px;
+      border-width: 2px;
+      padding: 4px;
+    }
+
+    .logo-electrobello.logo-sm .logo-electro {
+      font-size: 5px;
+    }
+
+    .logo-electrobello.logo-sm .logo-bello {
+      font-size: 12px;
+    }
+
+    .logo-electrobello.logo-sm .logo-slogan {
+      font-size: 4px;
+    }
+
+    .logo-electrobello.logo-sm .logo-reg {
+      font-size: 4px;
+    }
+
+    /* ============== ANIMACIONES ============== */
+    @keyframes logoEntrada {
+      0%   { opacity: 0; transform: scale(0.6) rotate(-10deg); }
+      60%  { opacity: 1; transform: scale(1.08) rotate(2deg); }
+      80%  { transform: scale(0.97) rotate(-1deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes logoPulso {
+      0%, 100% { box-shadow: 0 2px 12px rgba(245, 200, 0, 0.2); }
+      50%       { box-shadow: 0 2px 22px rgba(245, 200, 0, 0.45); }
+    }
+
+    .logo-ring {
+      animation: logoEntrada 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Pulso solo en el header */
+    .header-logo .logo-ring {
+      animation:
+        logoEntrada 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+        logoPulso 3s ease-in-out 0.7s infinite;
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .upload-card:nth-child(1) { animation: slideInLeft 0.4s ease 0.1s both; }
+    .upload-card:nth-child(2) { animation: slideInLeft 0.4s ease 0.2s both; }
+    .upload-card:nth-child(3) { animation: slideInLeft 0.4s ease 0.3s both; }
+    .upload-card:nth-child(4) { animation: slideInLeft 0.4s ease 0.4s both; }
+
+    @keyframes cardSuccess {
+      0%   { border-color: #555; }
+      40%  { border-color: #F5C800; transform: scale(1.02); }
+      100% { border-color: #F5C800; transform: scale(1); }
+    }
+
+    .upload-card.loaded {
+      animation: cardSuccess 0.5s ease forwards;
+    }
+
+    .progress-bar-track {
+      height: 4px;
+      background: #333;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #F5C800;
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .progress-bar-container {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .progress-bar-container.active {
+      display: block;
+    }
+
+    .progress-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    /* ============== HEADER ============== */
+    .header {
+      background: var(--bg-header);
+      border-bottom: 3px solid var(--accent);
+      padding: 1rem 2rem;
+      margin-bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-content {
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex: 1;
+    }
+
+    .header-logo {
+      height: 52px;
+      width: auto;
+    }
+
+    .header-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-on-dark);
+      letter-spacing: 0.05em;
+      margin: 0;
+    }
+
+    .header-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      display: none;
+    }
+
+    .header-right {
+      text-align: right;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* ============== LAYOUT PRINCIPAL ============== */
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0;
+      display: flex;
+      gap: 0;
+      height: calc(100vh - 90px);
+    }
+
+    .sidebar {
+      width: 280px;
+      background: var(--bg-sidebar);
+      flex-shrink: 0;
+      padding: 1.5rem;
+      overflow-y: auto;
+      border-right: 1px solid var(--border-strong);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .sidebar-brand-text {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-on-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .sidebar-logo {
+      height: 44px;
+      width: 100%;
+      display: block;
+      margin: 0 auto 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .sidebar-section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      margin: 1.5rem 0 1rem 0;
+      display: block;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-primary);
+      overflow-y: auto;
+      padding: 2rem;
+    }
+
+    /* ============== TARJETAS DE CARGA ============== */
+    .upload-card {
+      background: #2A2A2A;
+      border: 2px dashed #555;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-card:hover:not(.loaded):not(.error) {
+      border-color: var(--accent);
+      background: #333;
+    }
+
+    .upload-card.loaded {
+      border-color: var(--accent);
+      border-style: solid;
+      background: rgba(245, 200, 0, 0.08);
+    }
+
+    .upload-card.error {
+      border-color: var(--error);
+      background: rgba(198, 40, 40, 0.08);
+    }
+
+    .upload-card.loading {
+      border-color: var(--accent);
+      background: rgba(245, 200, 0, 0.05);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .card-badge {
+      font-size: 0.625rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 0.25rem 0.5rem;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+    }
+
+    .card-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .card-input-wrapper {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .card-input-wrapper input[type="file"] {
+      display: none;
+    }
+
+    .card-upload-btn {
+      width: 100%;
+      padding: 0.65rem;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: var(--font-display);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      transition: all 0.3s ease;
+      border-radius: 6px;
+    }
+
+    .card-upload-btn:hover {
+      background: rgba(245, 200, 0, 0.15);
+    }
+
+    .upload-card.loading .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(245, 200, 0, 0.3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .card-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    .card-status-loaded {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .card-status-loaded::before {
+      content: '✓';
+      font-weight: bold;
+    }
+
+    .card-status-error {
+      color: var(--error);
+    }
+
+    .card-status-error::before {
+      content: '✕ ';
+      font-weight: bold;
+    }
+
+    .card-filename {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      word-break: break-all;
+      margin-top: 0.4rem;
+    }
+
+    /* ============== BOTÓN EJECUTAR ============== */
+    .execute-btn {
+      width: 100%;
+      padding: 1rem;
+      background: var(--accent);
+      border: none;
+      border-radius: 6px;
+      color: var(--accent-text);
+      font-size: 0.9rem;
+      font-weight: 800;
+      font-family: var(--font-display);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .execute-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 12px rgba(245, 200, 0, 0.25);
+    }
+
+    .execute-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .execute-btn:disabled {
+      background: #444;
+      color: #777;
+      cursor: not-allowed;
+    }
+
+    .execute-btn.processing {
+      animation: pulseYellow 1.5s infinite;
+    }
+
+    @keyframes pulseYellow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 200, 0, 0.4); }
+      50% { box-shadow: 0 0 0 10px rgba(245, 200, 0, 0); }
+    }
+
+    /* ============== TABS ============== */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem;
+      overflow-x: auto;
+      margin: 0 -1rem 2rem -1rem;
+      padding: 0 1rem;
+    }
+
+    .tab {
+      padding: 1rem 1.5rem;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 500;
+      white-space: nowrap;
+      position: relative;
+      transition: color 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab:hover {
+      color: var(--text-primary);
+    }
+
+    .tab.active {
+      color: var(--accent);
+    }
+
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .tab-badge {
+      background: var(--error);
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+    }
+
+    /* ============== TAB CONTENT ============== */
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============== CARDS MÉTRICAS ============== */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    .metric-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      margin-bottom: 0.5rem;
+    }
+
+    .metric-percentage {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .metric-card.error .metric-value {
+      color: var(--error);
+    }
+
+    .metric-card.warning .metric-value {
+      color: var(--accent-warm);
+    }
+
+    .metric-card.success .metric-value {
+      color: var(--success);
+    }
+
+    /* ============== GRÁFICO DE BARRAS ============== */
+    .chart-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .chart-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--text-primary);
+    }
+
+    .chart-bar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .chart-label {
+      width: 120px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .chart-bar-container {
+      flex: 1;
+      height: 24px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .chart-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-warm) 100%);
+      transition: width 0.6s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 0.75rem;
+    }
+
+    .chart-percentage {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--bg-primary);
+      font-family: var(--font-mono);
+    }
+
+    .chart-count {
+      width: 60px;
+      text-align: right;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    /* ============== TABLA DE RESULTADOS ============== */
+    .results-table-wrapper {
+      overflow-x: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 2rem;
+    }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 0.9rem;
+    }
+
+    .results-table thead {
+      background: rgba(0, 212, 170, 0.05);
+      border-bottom: 1px solid var(--border);
+      display: table-header-group;
+    }
+
+    .results-table tbody {
+      display: table-row-group;
+    }
+
+    .results-table th {
+      padding: 1rem 12px;
+      text-align: center;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-family: var(--font-mono);
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .results-table th:first-child {
+      text-align: center;
+    }
+
+    .results-table th:nth-child(2) {
+      text-align: left;
+    }
+
+    /* Columna de ícono de estado */
+    .col-icon {
+      width: 32px;
+      min-width: 32px;
+      text-align: center;
+      padding: 0;
+    }
+
+    .results-table td {
+      padding: 1rem 12px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .results-table td:nth-child(2) {
+      text-align: left;
+    }
+
+    .results-table tbody tr:hover {
+      background: rgba(0, 212, 170, 0.02);
+    }
+
+    .results-table tbody tr.status-ok {
+      background: rgba(6, 214, 160, 0.05);
+    }
+
+    .results-table tbody tr.status-missing {
+      background: rgba(230, 57, 70, 0.05);
+    }
+
+    .results-table tbody tr.status-mismatch {
+      background: rgba(244, 162, 97, 0.05);
+    }
+
+    .results-table tbody tr.status-date-diff {
+      background: rgba(102, 102, 255, 0.05);
+    }
+
+    .results-table tbody tr.status-date-unparseable {
+      background: rgba(128, 128, 128, 0.05);
+    }
+
+    .results-table tbody tr.status-both-diff {
+      background: rgba(220, 20, 60, 0.08);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-ok {
+      background: rgba(6, 214, 160, 0.2);
+      color: var(--success);
+    }
+
+    .status-ok::before {
+      content: '✓';
+    }
+
+    .status-missing {
+      background: rgba(230, 57, 70, 0.2);
+      color: var(--error);
+    }
+
+    .status-missing::before {
+      content: '✕';
+    }
+
+    .status-mismatch {
+      background: rgba(244, 162, 97, 0.2);
+      color: var(--accent-warm);
+    }
+
+    .status-mismatch::before {
+      content: '⚠';
+    }
+
+    .status-date-diff {
+      background: rgba(102, 102, 255, 0.2);
+      color: #6666ff;
+    }
+
+    .status-date-diff::before {
+      content: '📅';
+    }
+
+    .status-date-unparseable {
+      background: rgba(128, 128, 128, 0.2);
+      color: #808080;
+    }
+
+    .status-date-unparseable::before {
+      content: '⚠';
+    }
+
+    .status-both-diff {
+      background: rgba(220, 20, 60, 0.2);
+      color: #dc143c;
+    }
+
+    .status-both-diff::before {
+      content: '🔴';
+    }
+
+    .value-mismatch {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .value-mismatch-expected,
+    .value-mismatch-actual {
+      font-size: 0.8rem;
+    }
+
+    .value-mismatch-expected {
+      color: var(--text-secondary);
+    }
+
+    .value-mismatch-actual {
+      color: var(--accent-warm);
+      font-weight: 600;
+    }
+
+    /* ============== PANEL DE ALERTAS ============== */
+    .alerts-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .alert-item {
+      background: var(--bg-card);
+      border-left: 4px solid var(--border);
+      border-radius: 6px;
+      padding: 1.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .alert-item:hover {
+      border-left-color: var(--accent);
+    }
+
+    .alert-item.error {
+      border-left-color: var(--error);
+    }
+
+    .alert-item.warning {
+      border-left-color: var(--accent-warm);
+    }
+
+    .alert-item.info {
+      border-left-color: var(--accent);
+    }
+
+    .alert-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .alert-icon {
+      font-size: 1.5rem;
+      width: 24px;
+      text-align: center;
+    }
+
+    .alert-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      flex: 1;
+    }
+
+    .alert-title {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+
+    .alert-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .alert-description {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.75rem;
+      line-height: 1.4;
+    }
+
+    .alert-details {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 4px;
+      padding: 0.75rem;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+
+    .alert-detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .alert-detail-label {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+    }
+
+    .alert-detail-value {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* ============== BOTONES DE ACCIÓN ============== */
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-primary);
+      border-radius: 6px;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 212, 170, 0.05);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: var(--bg-primary);
+      border-color: var(--accent);
+    }
+
+    .btn.primary:hover {
+      background: #00a885;
+      border-color: #00a885;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ============== MODAL/LOADING ============== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(2px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .modal-spinner {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 1rem;
+    }
+
+    .modal-text {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .modal-progress {
+      margin-top: 1.5rem;
+      background: var(--border);
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .modal-progress-bar {
+      background: var(--accent);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* ============== EMPTY STATE ============== */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.3;
+    }
+
+    .empty-state-text {
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-state-subtext {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* ============== RESPONSIVE ============== */
+    @media (max-width: 1024px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+      }
+
+      .execute-btn {
+        grid-column: 1 / -1;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-content {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .header-title {
+        font-size: 1.3rem;
+      }
+
+      .sidebar {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .results-table {
+        font-size: 0.8rem;
+      }
+
+      .results-table th,
+      .results-table td {
+        padding: 0.75rem;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ============== HEADER ============== -->
+  <div class="header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="header-logo">
+          <div class="logo-electrobello logo-lg">
+            <div class="logo-ring">
+              <div class="logo-inner">
+                <span class="logo-electro">electro</span>
+                <span class="logo-bello">bello<sup class="logo-reg">®</sup></span>
+                <span class="logo-slogan">Todo para mi.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="header-title">SICC</div>
+        <div class="header-subtitle">Sistema Integrado de Conciliación de Caja</div>
+      </div>
+      <div class="header-right">
+        <strong>ELECTROBELLO S.A.S.</strong><br>
+        Tesorería · Colombia 🇨🇴
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== MAIN CONTAINER ============== -->
+  <div class="container">
+    
+    <!-- ============== SIDEBAR ============== -->
+    <aside class="sidebar">
+      <!-- LOGO SIDEBAR -->
+      <div class="sidebar-brand">
+        <div class="logo-electrobello">
+          <div class="logo-ring">
+            <div class="logo-inner">
+              <span class="logo-electro">electro</span>
+              <span class="logo-bello">bello<sup class="logo-reg">®</sup></span>
+              <span class="logo-slogan">Todo para mi.</span>
+            </div>
+          </div>
+        </div>
+        <span class="sidebar-brand-text">Tesorería</span>
+      </div>
+
+      <!-- BASE NOVASOFT -->
+      <div class="upload-card" id="card-novasoft">
+        <div class="card-header">
+          <div>
+            <div class="card-title">BASE NOVASOFT</div>
+            <div class="card-subtitle">Sistema ERP</div>
+          </div>
+          <div class="card-badge">PRINCIPAL</div>
+        </div>
+        <div class="card-input-wrapper">
+          <input type="file" id="input-novasoft" accept=".xlsx,.xls">
+          <button class="card-upload-btn" onclick="document.getElementById('input-novasoft').click()">
+            <span id="icon-novasoft">+</span> Adjuntar
+          </button>
+        </div>
+        <div class="card-status" id="status-novasoft"></div>
+      </div>
+
+      <!-- BASE DAVIVIENDA -->
+      <div class="upload-card" id="card-davivienda">
+        <div class="card-header">
+          <div>
+            <div class="card-title">BASE DAVIVIENDA</div>
+            <div class="card-subtitle">Banco Davivienda</div>
+          </div>
+          <div class="card-badge" style="background: rgba(206, 17, 38, 0.2); color: #ce1126;">51</div>
+        </div>
+        <div class="card-input-wrapper">
+          <input type="file" id="input-davivienda" accept=".xlsx,.xls">
+          <button class="card-upload-btn" onclick="document.getElementById('input-davivienda').click()">
+            <span id="icon-davivienda">+</span> Adjuntar
+          </button>
+        </div>
+        <div class="card-status" id="status-davivienda"></div>
+      </div>
+
+      <!-- BASE QR -->
+      <div class="upload-card" id="card-qr">
+        <div class="card-header">
+          <div>
+            <div class="card-title">BASE QR</div>
+            <div class="card-subtitle">Banco QR</div>
+          </div>
+          <div class="card-badge" style="background: rgba(138, 43, 226, 0.2); color: #8a2be2;">43</div>
+        </div>
+        <div class="card-input-wrapper">
+          <input type="file" id="input-qr" accept=".xlsx,.xls">
+          <button class="card-upload-btn" onclick="document.getElementById('input-qr').click()">
+            <span id="icon-qr">+</span> Adjuntar
+          </button>
+        </div>
+        <div class="card-status" id="status-qr"></div>
+      </div>
+
+      <!-- BASE OCCIDENTE -->
+      <div class="upload-card" id="card-occidente">
+        <div class="card-header">
+          <div>
+            <div class="card-title">BASE OCCIDENTE</div>
+            <div class="card-subtitle">Banco Occidente</div>
+          </div>
+          <div class="card-badge" style="background: rgba(244, 162, 97, 0.2); color: #f4a261;">11</div>
+        </div>
+        <div class="card-input-wrapper">
+          <input type="file" id="input-occidente" accept=".xlsx,.xls">
+          <button class="card-upload-btn" onclick="document.getElementById('input-occidente').click()">
+            <span id="icon-occidente">+</span> Adjuntar
+          </button>
+        </div>
+        <div class="card-status" id="status-occidente"></div>
+      </div>
+
+      <!-- BOTÓN EJECUTAR -->
+      <button class="execute-btn" id="execute-btn" disabled>▶ EJECUTAR CONCILIACIÓN</button>
+
+      <!-- BARRA DE PROGRESO -->
+      <div class="progress-bar-container" id="progressContainer">
+        <span class="progress-label" id="progressLabel">Procesando...</span>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============== MAIN CONTENT ============== -->
+    <main class="main">
+      <div class="tabs" id="tabs"></div>
+      <div id="tabs-content"></div>
+    </main>
+  </div>
+
+  <!-- ============== MODAL DE PROCESAMIENTO ============== -->
+  <div class="modal-backdrop" id="processing-modal">
+    <div class="modal">
+      <div class="modal-spinner"></div>
+      <div class="modal-text">Procesando conciliación...</div>
+      <div class="modal-progress">
+        <div class="modal-progress-bar" id="progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== SCRIPTS ============== -->
+  <script>
+    // ============== ESTADO GLOBAL ==============
+    const state = {
+      files: {
+        novasoft: null,
+        davivienda: null,
+        qr: null,
+        occidente: null
+      },
+      data: {
+        novasoft: [],
+        davivienda: [],
+        qr: [],
+        occidente: []
+      },
+      results: {
+        davivienda: [],
+        qr: [],
+        occidente: [],
+        alerts: []
+      },
+      headers: {
+        novasoft: {},
+        davivienda: {},
+        qr: {},
+        occidente: {}
+      },
+      currentTab: 'resumen'
+    };
+
+    // ============== UTILIDADES ==============
+    
+    function normalizarValor(v) {
+      if (v === null || v === undefined || v === '') return null;
+      if (typeof v === 'number') return Math.round(v * 100) / 100;
+      
+      let str = String(v).trim()
+        .replace(/\$/g, '')
+        .replace(/\s/g, '');
+      
+      // Si tiene punto Y coma
+      if (str.includes('.') && str.includes(',')) {
+        str = str.replace(/\./g, '').replace(',', '.');
+      } else if (str.includes('.') && !str.includes(',')) {
+        // Verificar si es separador de miles
+        const partes = str.split('.');
+        if (partes[partes.length - 1].length === 3 && partes.length > 1) {
+          str = str.replace(/\./g, '');
+        }
+      } else if (str.includes(',')) {
+        str = str.replace(',', '.');
+      }
+      
+      const resultado = parseFloat(str);
+      return isNaN(resultado) ? null : Math.round(resultado * 100) / 100;
+    }
+
+    function normalizarCodigo(v) {
+      if (v === null || v === undefined) return '';
+      return String(v).trim().replace(/^0+/, '') || '0';
+    }
+
+    function normalizarFecha(v) {
+      if (v === null || v === undefined || v === '') return null;
+
+      // ─────────────────────────────────────────────────────────────────
+      // CASO 1: Número — puede ser serial de Excel o YYYYMMDD numérico
+      // ─────────────────────────────────────────────────────────────────
+      if (typeof v === 'number') {
+
+        // YYYYMMDD numérico: 8 dígitos, entre 19000101 y 21001231
+        // Ej: 20260502 → año 2026, mes 05, día 02
+        if (v >= 19000101 && v <= 21001231) {
+          const s = String(Math.floor(v));
+          if (s.length === 8) {
+            const y = parseInt(s.substring(0, 4));
+            const m = parseInt(s.substring(4, 6));
+            const d = parseInt(s.substring(6, 8));
+            if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+              return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+            }
+          }
+        }
+
+        // Serial de Excel: rango típico de fechas laborales (~2009 a ~2064)
+        // IMPORTANTE: usar UTC para evitar desfase por zona horaria (Colombia = UTC-5)
+        // Fórmula: restar 25569 días desde la época Unix (1 ene 1970 = serial 25569)
+        if (v > 40000 && v < 60000) {
+          const diasDesdeUnix = v - 25569;
+          const ms = diasDesdeUnix * 86400000;
+          const fecha = new Date(ms);
+          const y = fecha.getUTCFullYear();
+          const m = String(fecha.getUTCMonth() + 1).padStart(2, '0');
+          const d = String(fecha.getUTCDate()).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+        }
+
+        return null; // número fuera de rangos reconocidos
+      }
+
+      // ─────────────────────────────────────────────────────────────────
+      // CASO 2: Objeto Date nativo de JavaScript
+      // ─────────────────────────────────────────────────────────────────
+      if (v instanceof Date) {
+        if (isNaN(v.getTime())) return null;
+        const y = v.getUTCFullYear();
+        const m = String(v.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(v.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      // ─────────────────────────────────────────────────────────────────
+      // CASO 3: String — múltiples formatos posibles
+      // ─────────────────────────────────────────────────────────────────
+      if (typeof v === 'string') {
+        const s = v.trim().split(' ')[0]; // descartar parte de hora si existe
+
+        // YYYYMMDD compacto sin separadores: "20260502"
+        if (/^\d{8}$/.test(s)) {
+          const y = parseInt(s.substring(0, 4));
+          const m = parseInt(s.substring(4, 6));
+          const d = parseInt(s.substring(6, 8));
+          if (y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+          }
+        }
+
+        // DD/MM/YYYY o DD-MM-YYYY (formato colombiano — más común)
+        const matchDMY = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (matchDMY) {
+          const y = parseInt(matchDMY[3]);
+          const m = parseInt(matchDMY[2]);
+          const d = parseInt(matchDMY[1]);
+          return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        }
+
+        // YYYY-MM-DD o YYYY/MM/DD (ISO)
+        const matchISO = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+        if (matchISO) {
+          const y = parseInt(matchISO[1]);
+          const m = parseInt(matchISO[2]);
+          const d = parseInt(matchISO[3]);
+          return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        }
+
+        // Fallback: parseo nativo del navegador (último recurso)
+        const fallback = new Date(s);
+        if (!isNaN(fallback.getTime())) {
+          const y = fallback.getUTCFullYear();
+          const m = String(fallback.getUTCMonth() + 1).padStart(2, '0');
+          const d = String(fallback.getUTCDate()).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+        }
+      }
+
+      return null; // no se pudo interpretar
+    }
+
+    function formatearFechaUI(isoString) {
+      if (!isoString) return '—';
+      const [y, m, d] = isoString.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function compararFechas(fecha1, fecha2) {
+      const norm1 = normalizarFecha(fecha1);
+      const norm2 = normalizarFecha(fecha2);
+      
+      if (!norm1 || !norm2) return null; // null significa que no se pueden parsear
+      return norm1 === norm2;
+    }
+
+    function formatearValor(v) {
+      if (v === null || v === undefined) return '—';
+      return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(v);
+    }
+
+    // ============== FUNCIONES DE ANIMACIÓN ==============
+    
+    function animarContador(elemento, valorFinal, duracionMs = 800) {
+      const inicio = performance.now();
+      const animar = (ahora) => {
+        const progreso = Math.min((ahora - inicio) / duracionMs, 1);
+        const easeOut = 1 - Math.pow(1 - progreso, 3);
+        elemento.textContent = Math.floor(easeOut * valorFinal).toLocaleString('es-CO') + ' registros';
+        if (progreso < 1) requestAnimationFrame(animar);
+      };
+      requestAnimationFrame(animar);
+    }
+
+    function animarMetrica(elementoId, valorFinal) {
+      const el = document.getElementById(elementoId);
+      if (el) animarContador(el, valorFinal, 1000);
+    }
+
+    function mostrarBarraProgreso(banco) {
+      const container = document.getElementById('progressContainer');
+      if (container) {
+        container.classList.add('active');
+        const label = document.getElementById('progressLabel');
+        if (label) label.textContent = 'Procesando ' + banco + '...';
+      }
+    }
+
+    function ocultarBarraProgreso() {
+      const container = document.getElementById('progressContainer');
+      if (container) container.classList.remove('active');
+    }
+
+    function actualizarBarraProgreso(porcentaje) {
+      const fill = document.getElementById('progressFill');
+      if (fill) fill.style.width = porcentaje + '%';
+    }
+
+    // ============== LECTURA DE EXCEL ==============
+    
+    function detectarFilaEncabezados(hoja, columnasClave) {
+      // Recorrer las primeras 10 filas
+      for (let i = 0; i < Math.min(10, hoja.length); i++) {
+        const fila = hoja[i];
+        if (!Array.isArray(fila)) continue;
+        
+        let coincidencias = 0;
+        for (const col of columnasClave) {
+          const existe = fila.some(celda => 
+            celda && String(celda).toLowerCase().includes(col.toLowerCase())
+          );
+          if (existe) coincidencias++;
+        }
+        
+        // Si encontramos al menos 50% de columnas, es la fila de encabezados
+        if (coincidencias >= Math.ceil(columnasClave.length * 0.5)) {
+          return i;
+        }
+      }
+      
+      return 0; // Fallback a primera fila
+    }
+
+    function extraerEncabezados(fila) {
+      if (!Array.isArray(fila)) return {};
+      
+      const headers = {};
+      fila.forEach((celda, idx) => {
+        if (celda) {
+          headers[idx] = String(celda).trim().toUpperCase();
+        }
+      });
+      return headers;
+    }
+
+    function encontrarColumna(headers, nombresAlternos) {
+      // Buscar por nombre exacto en los headers
+      for (const nombre of nombresAlternos) {
+        for (const [idx, header] of Object.entries(headers)) {
+          if (header.includes(nombre.toUpperCase())) {
+            return parseInt(idx);
+          }
+        }
+      }
+      
+      // Fallback: devolver un índice por defecto (será -1)
+      return -1;
+    }
+
+    function procesarArchivo(archivo) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        
+        reader.onload = (e) => {
+          try {
+            const datos = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(datos, { type: 'array' });
+            const hoja = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 'A' });
+            
+            // Convertir a array of arrays
+            const hojaArray = XLSX.utils.sheet_to_json(
+              workbook.Sheets[workbook.SheetNames[0]], 
+              { header: 1, defval: '' }
+            );
+            
+            resolve({ datos: hoja, array: hojaArray });
+          } catch (error) {
+            reject(new Error('No se pudo procesar el archivo: ' + error.message));
+          }
+        };
+        
+        reader.onerror = () => reject(new Error('Error al leer el archivo'));
+        reader.readAsArrayBuffer(archivo);
+      });
+    }
+
+    // ============== MANEJADORES DE CARGA ==============
+    
+    function crearManejadorCarga(tipo) {
+      return async (event) => {
+        const archivo = event.target.files[0];
+        if (!archivo) return;
+        
+        const card = document.getElementById(`card-${tipo}`);
+        const status = document.getElementById(`status-${tipo}`);
+        const icon = document.getElementById(`icon-${tipo}`);
+        
+        try {
+          card.classList.add('loading');
+          icon.innerHTML = '<span class="spinner"></span>';
+          
+          const { datos, array } = await procesarArchivo(archivo);
+          
+          // Detectar fila de encabezados según el tipo, incluyendo columnas de fecha
+          const columnasParaBuscar = {
+            novasoft: ['for_pag', 'doc_pag', 'val_pag', 'fch_doc'],
+            davivienda: ['AUTORIZACION', 'VLR COMPRA', 'F VALE'],
+            qr: ['AUTORIZACION', 'VALOR TOTAL', 'FECHA DE CONSUMO'],
+            occidente: ['No. Autorizacion', 'Vr. Venta', 'Fecha Transaccion']
+          };
+          
+          const filaEnc = detectarFilaEncabezados(array, columnasParaBuscar[tipo]);
+          const headers = extraerEncabezados(array[filaEnc]);
+          
+          // Extraer filas de datos
+          const filasData = array.slice(filaEnc + 1).filter(fila => 
+            fila && fila.some(celda => celda !== '' && celda !== null)
+          );
+          
+          state.files[tipo] = archivo.name;
+          state.data[tipo] = filasData;
+          state.headers[tipo] = headers;
+          
+          card.classList.remove('loading');
+          card.classList.add('loaded');
+          icon.innerHTML = '✓';
+          status.innerHTML = `<div class="card-status-loaded">${archivo.name}</div>`;
+          
+          // Crear elemento para contador animado
+          const countElement = document.createElement('div');
+          countElement.style.fontSize = '0.75rem';
+          countElement.style.color = 'var(--text-secondary)';
+          countElement.style.marginTop = '0.5rem';
+          countElement.textContent = '0 registros';
+          status.appendChild(countElement);
+          
+          // Animar contador de registros
+          animarContador(countElement, filasData.length, 600);
+          
+          verificarBotomEjecutar();
+        } catch (error) {
+          card.classList.remove('loading');
+          card.classList.add('error');
+          icon.innerHTML = '✕';
+          status.innerHTML = `<div class="card-status-error">${error.message}</div>`;
+        }
+      };
+    }
+
+    function verificarBotomEjecutar() {
+      const btnEjecutar = document.getElementById('execute-btn');
+      const todosLosCargados = state.files.novasoft && state.files.davivienda && 
+                               state.files.qr && state.files.occidente;
+      
+      btnEjecutar.disabled = !todosLosCargados;
+      btnEjecutar.textContent = todosLosCargados ? 
+        '▶ EJECUTAR CONCILIACIÓN' : 
+        'Cargar los 4 archivos primero';
+    }
+
+    // ============== MOTOR DE CONCILIACIÓN ==============
+    
+    function encontrarIndiceColumna(tipo, nombresAlternos) {
+      const headers = state.headers[tipo];
+      
+      // Búsqueda por nombre en headers
+      for (const nombre of nombresAlternos) {
+        const encontrado = Object.entries(headers).find(([_, header]) =>
+          header.includes(nombre.toUpperCase())
+        );
+        if (encontrado) return parseInt(encontrado[0]);
+      }
+      
+      // Fallback a índices posicionales estándar
+      const fallbacks = {
+        novasoft: { for_pag: 9, doc_pag: 11, val_pag: 12 },
+        davivienda: { AUTORIZACION: 10, VLR_COMPRA: 12 },
+        qr: { AUTORIZACION: 11, VALOR_TOTAL: 10 },
+        occidente: { AUTORIZACION: 15, VR_VENTA: 7 }
+      };
+      
+      return -1; // No encontrado
+    }
+
+    function ejecutarConciliacion() {
+      const modal = document.getElementById('processing-modal');
+      modal.classList.add('active');
+      
+      setTimeout(() => {
+        try {
+          // Reinicializar resultados
+          state.results = {
+            davivienda: [],
+            qr: [],
+            occidente: [],
+            alerts: []
+          };
+
+          // Índices de columnas en Novasoft (directos, ya conocidos)
+          const colNovFch = 4;  // Columna E - fch_doc
+          const colNovFor = 9;  // Columna J - for_pag
+          const colNovDoc = 11; // Columna L - doc_pag
+          const colNovVal = 12; // Columna M - val_pag
+          
+          // Para los bancos, buscar columnas de fecha también
+          const idxDavAuth = encontrarIndiceColumna('davivienda', ['AUTORIZACION']);
+          const idxDavVal = encontrarIndiceColumna('davivienda', ['VLR TOTAL', 'VLR COMPRA', 'VALOR']);
+          const idxDavFch = encontrarIndiceColumna('davivienda', ['F VALE', 'FECHA']);
+          
+          const idxQRAuth = encontrarIndiceColumna('qr', ['AUTORIZACION']);
+          const idxQRVal = encontrarIndiceColumna('qr', ['VALOR TOTAL']);
+          const idxQRFch = encontrarIndiceColumna('qr', ['FECHA DE CONSUMO', 'FECHA']);
+          
+          const idxOccAuth = encontrarIndiceColumna('occidente', ['No. Autorizacion', 'AUTORIZACION']);
+          const idxOccVal = encontrarIndiceColumna('occidente', ['Vr. Venta', 'VALOR']);
+          const idxOccFch = encontrarIndiceColumna('occidente', ['Fecha Transaccion', 'FECHA']);
+          
+          // Fallback a índices por defecto si no se encuentran
+          const colDavAuth = idxDavAuth >= 0 ? idxDavAuth : 10;
+          const colDavVal = idxDavVal >= 0 ? idxDavVal : 15;
+          const colDavFch = idxDavFch >= 0 ? idxDavFch : 4;
+          
+          const colQRAuth = idxQRAuth >= 0 ? idxQRAuth : 11;
+          const colQRVal = idxQRVal >= 0 ? idxQRVal : 10;
+          const colQRFch = idxQRFch >= 0 ? idxQRFch : 3;
+          
+          const colOccAuth = idxOccAuth >= 0 ? idxOccAuth : 15;
+          const colOccVal = idxOccVal >= 0 ? idxOccVal : 7;
+          const colOccFch = idxOccFch >= 0 ? idxOccFch : 4;
+
+          // Separar registros de Novasoft por banco
+          const registrosOcc = state.data.novasoft.filter(fila => {
+            const forPag = String(fila[colNovFor] || '').trim();
+            return forPag === '11' || forPag === 11;
+          });
+
+          const registrosDav = state.data.novasoft.filter(fila => {
+            const forPag = String(fila[colNovFor] || '').trim();
+            return forPag === '51' || forPag === 51;
+          });
+
+          const registrosQR = state.data.novasoft.filter(fila => {
+            const forPag = String(fila[colNovFor] || '').trim();
+            return forPag === '43' || forPag === 43;
+          });
+
+          // Construir maps de búsqueda
+          const mapDavivienda = new Map();
+          state.data.davivienda.forEach(fila => {
+            const auth = normalizarCodigo(fila[colDavAuth]);
+            if (auth) mapDavivienda.set(auth, fila);
+          });
+
+          const mapQR = new Map();
+          state.data.qr.forEach(fila => {
+            const auth = normalizarCodigo(fila[colQRAuth]);
+            if (auth) mapQR.set(auth, fila);
+          });
+
+          const mapOccidente = new Map();
+          state.data.occidente.forEach(fila => {
+            const auth = normalizarCodigo(fila[colOccAuth]);
+            if (auth) mapOccidente.set(auth, fila);
+          });
+
+          // Función auxiliar para procesar un registro
+          const procesarRegistro = (fila, idxFila, banco, mapBanco, colBancoAuth, colBancoVal, colBancoFch) => {
+            const docPag = normalizarCodigo(fila[colNovDoc]);
+            const valNov = normalizarValor(fila[colNovVal]);
+            const fechaNov = fila[colNovFch];
+            
+            const result = {
+              idx: idxFila + 1,
+              docPag,
+              valNov,
+              valBanco: null,
+              estado: 'OK',
+              fechaNov,
+              fechaBanco: null,
+              alertas: [] // Para rastrear qué alertas se generaron
+            };
+
+            if (!docPag) {
+              state.results.alerts.push({
+                tipo: 'SIN_REFERENCIA',
+                banco,
+                docPag: '(vacío)',
+                descripcion: 'El registro en Novasoft no tiene número de autorización/referencia'
+              });
+              result.estado = 'NO_ENCONTRADO';
+              result.valBanco = null;
+              return result;
+            }
+
+            const filaBanco = mapBanco.get(docPag);
+            
+            if (!filaBanco) {
+              state.results.alerts.push({
+                tipo: 'NO_ENCONTRADO',
+                banco,
+                docPag,
+                descripcion: `Autorización ${docPag} no encontrada en Base ${banco}`,
+                valNov,
+                fechaNov
+              });
+              result.estado = 'NO_ENCONTRADO';
+              result.valBanco = null;
+              return result;
+            }
+
+            // PASO 2: Validar FECHA
+            const fechaBanco = filaBanco[colBancoFch];
+            result.fechaBanco = fechaBanco;
+            
+            const resultadoComparacion = compararFechas(fechaNov, fechaBanco);
+            let fechaValida = true;
+            let fechaCoincide = false;
+
+            if (resultadoComparacion === null) {
+              // No se pudo parsear una de las fechas
+              const normNova = normalizarFecha(fechaNov);
+              const normBanco = normalizarFecha(fechaBanco);
+              
+              state.results.alerts.push({
+                tipo: 'FECHA_NO_PARSEABLE',
+                banco,
+                docPag,
+                descripcion: `No se pudo interpretar la fecha para autorización ${docPag}`,
+                fechaNovRaw: fechaNov,
+                fechaBancoRaw: fechaBanco,
+                normNova,
+                normBanco
+              });
+              result.alertas.push('FECHA_NO_PARSEABLE');
+              fechaValida = false;
+            } else if (!resultadoComparacion) {
+              // Las fechas existen pero no coinciden
+              const normNova = normalizarFecha(fechaNov);
+              const normBanco = normalizarFecha(fechaBanco);
+              
+              state.results.alerts.push({
+                tipo: 'FECHA_DIFERENTE',
+                banco,
+                docPag,
+                descripcion: `Fechas diferentes en autorización ${docPag}`,
+                fechaNovFormato: normNova,
+                fechaBancoFormato: normBanco,
+                fechaNov,
+                fechaBanco
+              });
+              result.alertas.push('FECHA_DIFERENTE');
+              fechaValida = false;
+            } else {
+              // Las fechas coinciden
+              fechaCoincide = true;
+            }
+
+            // PASO 3: Validar VALOR (siempre, independientemente de la fecha)
+            const valBanco = normalizarValor(filaBanco[colBancoVal]);
+            result.valBanco = valBanco;
+            const coincideValor = valNov === valBanco;
+
+            if (!coincideValor) {
+              state.results.alerts.push({
+                tipo: 'VALOR_DIFERENTE',
+                banco,
+                docPag,
+                descripcion: `Valores diferentes en autorización ${docPag}`,
+                valNov,
+                valBanco,
+                diferencia: Math.abs(valNov - valBanco)
+              });
+              result.alertas.push('VALOR_DIFERENTE');
+            }
+
+            // Determinar estado final
+            if (fechaValida && !fechaCoincide && !coincideValor) {
+              result.estado = 'FECHA_Y_VALOR_DIFERENTES';
+            } else if (!fechaValida && !coincideValor) {
+              result.estado = 'FECHA_Y_VALOR_DIFERENTES';
+            } else if (!fechaValida) {
+              result.estado = 'FECHA_NO_PARSEABLE';
+            } else if (!fechaCoincide) {
+              result.estado = 'FECHA_DIFERENTE';
+            } else if (!coincideValor) {
+              result.estado = 'VALOR_DIFERENTE';
+            } else {
+              result.estado = 'OK';
+            }
+
+            return result;
+          };
+
+          // Procesar Davivienda
+          registrosDav.forEach((fila, idx) => {
+            const resultado = procesarRegistro(fila, idx, 'Davivienda', mapDavivienda, colDavAuth, colDavVal, colDavFch);
+            state.results.davivienda.push(resultado);
+          });
+
+          // Procesar QR
+          registrosQR.forEach((fila, idx) => {
+            const resultado = procesarRegistro(fila, idx, 'QR', mapQR, colQRAuth, colQRVal, colQRFch);
+            state.results.qr.push(resultado);
+          });
+
+          // Procesar Occidente
+          registrosOcc.forEach((fila, idx) => {
+            const resultado = procesarRegistro(fila, idx, 'Occidente', mapOccidente, colOccAuth, colOccVal, colOccFch);
+            state.results.occidente.push(resultado);
+          });
+
+          modal.classList.remove('active');
+          renderizarResultados();
+        } catch (error) {
+          modal.classList.remove('active');
+          alert('Error en la conciliación: ' + error.message);
+        }
+      }, 500);
+    }
+
+    // ============== RENDERIZADO ==============
+    
+    function renderizarResultados() {
+      const contDavivienda = state.results.davivienda.length;
+      const contQR = state.results.qr.length;
+      const contOccidente = state.results.occidente.length;
+      const contAlertas = state.results.alerts.length;
+
+      // Contar por estado
+      const totalOK = 
+        state.results.davivienda.filter(r => r.estado === 'OK').length +
+        state.results.qr.filter(r => r.estado === 'OK').length +
+        state.results.occidente.filter(r => r.estado === 'OK').length;
+
+      const totalNoEncontrados =
+        state.results.davivienda.filter(r => r.estado === 'NO_ENCONTRADO').length +
+        state.results.qr.filter(r => r.estado === 'NO_ENCONTRADO').length +
+        state.results.occidente.filter(r => r.estado === 'NO_ENCONTRADO').length;
+
+      const totalFechaDiferente =
+        state.results.davivienda.filter(r => r.estado === 'FECHA_DIFERENTE' || r.estado === 'FECHA_Y_VALOR_DIFERENTES').length +
+        state.results.qr.filter(r => r.estado === 'FECHA_DIFERENTE' || r.estado === 'FECHA_Y_VALOR_DIFERENTES').length +
+        state.results.occidente.filter(r => r.estado === 'FECHA_DIFERENTE' || r.estado === 'FECHA_Y_VALOR_DIFERENTES').length;
+
+      const totalValorDiferente =
+        state.results.davivienda.filter(r => r.estado === 'VALOR_DIFERENTE' || r.estado === 'FECHA_Y_VALOR_DIFERENTES').length +
+        state.results.qr.filter(r => r.estado === 'VALOR_DIFERENTE' || r.estado === 'FECHA_Y_VALOR_DIFERENTES').length +
+        state.results.occidente.filter(r => r.estado === 'VALOR_DIFERENTE' || r.estado === 'FECHA_Y_VALOR_DIFERENTES').length;
+
+      const totalFechaNoParseable =
+        state.results.davivienda.filter(r => r.estado === 'FECHA_NO_PARSEABLE').length +
+        state.results.qr.filter(r => r.estado === 'FECHA_NO_PARSEABLE').length +
+        state.results.occidente.filter(r => r.estado === 'FECHA_NO_PARSEABLE').length;
+
+      const totalAmbosDeferent =
+        state.results.davivienda.filter(r => r.estado === 'FECHA_Y_VALOR_DIFERENTES').length +
+        state.results.qr.filter(r => r.estado === 'FECHA_Y_VALOR_DIFERENTES').length +
+        state.results.occidente.filter(r => r.estado === 'FECHA_Y_VALOR_DIFERENTES').length;
+
+      const totalRegistros = totalOK + totalNoEncontrados + totalFechaDiferente + totalValorDiferente + totalFechaNoParseable + totalAmbosDeferent;
+
+      // Construir tabs
+      const tabs = [
+        { id: 'resumen', label: 'RESUMEN', badge: null },
+        { id: 'davivienda', label: `DAVIVIENDA`, badge: contDavivienda },
+        { id: 'qr', label: 'QR', badge: contQR },
+        { id: 'occidente', label: 'OCCIDENTE', badge: contOccidente },
+        { id: 'alertas', label: 'ALERTAS', badge: contAlertas > 0 ? contAlertas : null }
+      ];
+
+      const tabsHtml = tabs.map(tab => `
+        <button class="tab ${tab.id === 'resumen' ? 'active' : ''}" onclick="cambiarTab('${tab.id}')">
+          ${tab.label}
+          ${tab.badge ? `<span class="tab-badge">${tab.badge}</span>` : ''}
+        </button>
+      `).join('');
+
+      document.getElementById('tabs').innerHTML = tabsHtml;
+
+      // Construir contenido de tabs
+      let contentHtml = '';
+
+      // TAB: RESUMEN
+      contentHtml += `
+        <div class="tab-content active" id="tab-resumen">
+          <div class="metrics-grid">
+            <div class="metric-card success">
+              <div class="metric-label">Conciliados OK</div>
+              <div class="metric-value" id="metric-ok">0</div>
+              <div class="metric-percentage">${totalRegistros > 0 ? ((totalOK / totalRegistros) * 100).toFixed(1) : 0}%</div>
+            </div>
+            <div class="metric-card error">
+              <div class="metric-label">No Encontrados</div>
+              <div class="metric-value" id="metric-notfound">0</div>
+              <div class="metric-percentage">${totalRegistros > 0 ? ((totalNoEncontrados / totalRegistros) * 100).toFixed(1) : 0}%</div>
+            </div>
+            <div class="metric-card warning">
+              <div class="metric-label">Fecha Diferente</div>
+              <div class="metric-value" id="metric-date">0</div>
+              <div class="metric-percentage">${totalRegistros > 0 ? ((totalFechaDiferente / totalRegistros) * 100).toFixed(1) : 0}%</div>
+            </div>
+            <div class="metric-card warning">
+              <div class="metric-label">Valor Diferente</div>
+              <div class="metric-value" id="metric-value">0</div>
+              <div class="metric-percentage">${totalRegistros > 0 ? ((totalValorDiferente / totalRegistros) * 100).toFixed(1) : 0}%</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Total Registros</div>
+              <div class="metric-value" id="metric-total">0</div>
+              <div class="metric-percentage">100%</div>
+            </div>
+          </div>
+
+          <div class="chart-container">
+            <div class="chart-title">Distribución por Banco</div>
+            ${renderizarGrafico(contDavivienda, contQR, contOccidente)}
+          </div>
+
+          <div class="action-buttons">
+            <button class="btn primary" onclick="exportarExcel()">⬇ Exportar Resultado</button>
+            <button class="btn" onclick="limpiarFormulario()">🔄 Cargar Nuevos Archivos</button>
+          </div>
+        </div>
+      `;
+
+      // TAB: DAVIVIENDA
+      contentHtml += `<div class="tab-content" id="tab-davivienda">${renderizarTablaResultados(state.results.davivienda, 'Davivienda')}</div>`;
+
+      // TAB: QR
+      contentHtml += `<div class="tab-content" id="tab-qr">${renderizarTablaResultados(state.results.qr, 'QR')}</div>`;
+
+      // TAB: OCCIDENTE
+      contentHtml += `<div class="tab-content" id="tab-occidente">${renderizarTablaResultados(state.results.occidente, 'Occidente')}</div>`;
+
+      // TAB: ALERTAS
+      contentHtml += `<div class="tab-content" id="tab-alertas">${renderizarAlertas()}</div>`;
+
+      document.getElementById('tabs-content').innerHTML = contentHtml;
+
+      // Animar números de métricas después de renderizar
+      setTimeout(() => {
+        const metricOK = document.getElementById('metric-ok');
+        const metricNotFound = document.getElementById('metric-notfound');
+        const metricDate = document.getElementById('metric-date');
+        const metricValue = document.getElementById('metric-value');
+        const metricTotal = document.getElementById('metric-total');
+
+        if (metricOK) {
+          const inicio = performance.now();
+          const animar = (ahora) => {
+            const progreso = Math.min((ahora - inicio) / 1000, 1);
+            const easeOut = 1 - Math.pow(1 - progreso, 3);
+            metricOK.textContent = Math.floor(easeOut * totalOK);
+            metricNotFound.textContent = Math.floor(easeOut * totalNoEncontrados);
+            metricDate.textContent = Math.floor(easeOut * totalFechaDiferente);
+            metricValue.textContent = Math.floor(easeOut * totalValorDiferente);
+            metricTotal.textContent = Math.floor(easeOut * totalRegistros);
+            if (progreso < 1) requestAnimationFrame(animar);
+          };
+          requestAnimationFrame(animar);
+        }
+      }, 100);
+    }
+
+    function renderizarGrafico(dav, qr, occ) {
+      const total = dav + qr + occ;
+      if (total === 0) return '<div class="empty-state"><div class="empty-state-text">Sin datos</div></div>';
+
+      const porcentajeDav = (dav / total) * 100;
+      const porcentajeQR = (qr / total) * 100;
+      const porcentajeOcc = (occ / total) * 100;
+
+      return `
+        <div class="chart-bar">
+          <div class="chart-label">Davivienda</div>
+          <div class="chart-bar-container">
+            <div class="chart-bar-fill" style="width: ${porcentajeDav}%; background: linear-gradient(90deg, #ce1126, #a00c20);">
+              ${porcentajeDav > 10 ? `<span class="chart-percentage">${porcentajeDav.toFixed(0)}%</span>` : ''}
+            </div>
+          </div>
+          <div class="chart-count">${dav}</div>
+        </div>
+        <div class="chart-bar">
+          <div class="chart-label">QR</div>
+          <div class="chart-bar-container">
+            <div class="chart-bar-fill" style="width: ${porcentajeQR}%; background: linear-gradient(90deg, #8a2be2, #6a0dad);">
+              ${porcentajeQR > 10 ? `<span class="chart-percentage">${porcentajeQR.toFixed(0)}%</span>` : ''}
+            </div>
+          </div>
+          <div class="chart-count">${qr}</div>
+        </div>
+        <div class="chart-bar">
+          <div class="chart-label">Occidente</div>
+          <div class="chart-bar-container">
+            <div class="chart-bar-fill" style="width: ${porcentajeOcc}%; background: linear-gradient(90deg, #f4a261, #e08a3f);">
+              ${porcentajeOcc > 10 ? `<span class="chart-percentage">${porcentajeOcc.toFixed(0)}%</span>` : ''}
+            </div>
+          </div>
+          <div class="chart-count">${occ}</div>
+        </div>
+      `;
+    }
+
+    function renderizarTablaResultados(resultados, banco) {
+      if (resultados.length === 0) {
+        return `
+          <div class="empty-state">
+            <div class="logo-electrobello logo-sm" style="margin-bottom: 1.5rem;">
+              <div class="logo-ring">
+                <div class="logo-inner">
+                  <span class="logo-electro">electro</span>
+                  <span class="logo-bello">bello<sup class="logo-reg">®</sup></span>
+                  <span class="logo-slogan">Todo para mi.</span>
+                </div>
+              </div>
+            </div>
+            <div class="empty-state-icon">📭</div>
+            <div class="empty-state-text">Sin registros para ${banco}</div>
+            <div class="empty-state-subtext">Todos los registros han sido conciliados correctamente</div>
+          </div>
+        `;
+      }
+
+      let html = `
+        <div class="results-table-wrapper">
+          <table class="results-table">
+            <colgroup>
+              <col style="width: 32px;">
+              <col style="width: 50px;">
+              <col style="width: 130px;">
+              <col style="width: 130px;">
+              <col style="width: 130px;">
+              <col style="width: 140px;">
+              <col style="width: 140px;">
+              <col style="width: 160px;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="col-icon">✓</th>
+                <th>#</th>
+                <th>Autorización</th>
+                <th>Fecha Novasoft</th>
+                <th>Fecha ${banco}</th>
+                <th>Valor Novasoft</th>
+                <th>Valor ${banco}</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      resultados.forEach((resultado) => {
+        let estadoHtml = '';
+        let rowClass = '';
+
+        // Determinar clase y badge según estado
+        if (resultado.estado === 'OK') {
+          estadoHtml = '<span class="status-badge status-ok">OK</span>';
+          rowClass = 'status-ok';
+        } else if (resultado.estado === 'NO_ENCONTRADO') {
+          estadoHtml = '<span class="status-badge status-missing">No encontrado</span>';
+          rowClass = 'status-missing';
+        } else if (resultado.estado === 'FECHA_DIFERENTE') {
+          estadoHtml = '<span class="status-badge status-date-diff">Fecha diferente</span>';
+          rowClass = 'status-date-diff';
+        } else if (resultado.estado === 'FECHA_NO_PARSEABLE') {
+          estadoHtml = '<span class="status-badge status-date-unparseable">Fecha no parseable</span>';
+          rowClass = 'status-date-unparseable';
+        } else if (resultado.estado === 'VALOR_DIFERENTE') {
+          estadoHtml = '<span class="status-badge status-mismatch">Valor diferente</span>';
+          rowClass = 'status-mismatch';
+        } else if (resultado.estado === 'FECHA_Y_VALOR_DIFERENTES') {
+          estadoHtml = '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;"><span class="status-badge status-date-diff">Fecha diferente</span><span class="status-badge status-mismatch">Valor diferente</span></div>';
+          rowClass = 'status-both-diff';
+        }
+
+        // Formatear fechas
+        const fechaNovStr = resultado.fechaNov ? normalizarFecha(resultado.fechaNov) : '—';
+        const fechaBancoStr = resultado.fechaBanco ? normalizarFecha(resultado.fechaBanco) : '—';
+
+        html += `
+          <tr class="${rowClass}">
+            <td class="col-icon"></td>
+            <td>${resultado.idx}</td>
+            <td><strong>${resultado.docPag}</strong></td>
+            <td>${formatearFechaUI(fechaNovStr)}</td>
+            <td>${formatearFechaUI(fechaBancoStr)}</td>
+            <td>${formatearValor(resultado.valNov)}</td>
+            <td>${resultado.valBanco !== null ? formatearValor(resultado.valBanco) : '—'}</td>
+            <td>${estadoHtml}</td>
+          </tr>
+        `;
+      });
+
+      html += `
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      return html;
+    }
+
+    function renderizarAlertas() {
+      if (state.results.alerts.length === 0) {
+        return `
+          <div class="empty-state">
+            <div class="logo-electrobello logo-sm" style="margin-bottom: 1.5rem;">
+              <div class="logo-ring">
+                <div class="logo-inner">
+                  <span class="logo-electro">electro</span>
+                  <span class="logo-bello">bello<sup class="logo-reg">®</sup></span>
+                  <span class="logo-slogan">Todo para mi.</span>
+                </div>
+              </div>
+            </div>
+            <div class="empty-state-icon">✓</div>
+            <div class="empty-state-text">¡Sin alertas!</div>
+            <div class="empty-state-subtext">Todas las conciliaciones coinciden correctamente</div>
+          </div>
+        `;
+      }
+
+      let html = '<div class="alerts-container">';
+
+      state.results.alerts.forEach((alerta, idx) => {
+        let iconoTipo = '⚠';
+        let claseTipo = 'warning';
+        let titulo = 'Alerta';
+
+        if (alerta.tipo === 'NO_ENCONTRADO') {
+          iconoTipo = '✕';
+          claseTipo = 'error';
+          titulo = 'Registro no encontrado';
+        } else if (alerta.tipo === 'VALOR_DIFERENTE') {
+          iconoTipo = '⚡';
+          claseTipo = 'warning';
+          titulo = 'Valor diferente';
+        } else if (alerta.tipo === 'FECHA_DIFERENTE') {
+          iconoTipo = '📅';
+          claseTipo = 'warning';
+          titulo = 'Fecha diferente';
+        } else if (alerta.tipo === 'FECHA_NO_PARSEABLE') {
+          iconoTipo = '⚠';
+          claseTipo = 'warning';
+          titulo = 'Fecha no parseable';
+        } else if (alerta.tipo === 'SIN_REFERENCIA') {
+          iconoTipo = 'ⓘ';
+          claseTipo = 'info';
+          titulo = 'Sin referencia';
+        } else if (alerta.tipo === 'FECHA_Y_VALOR_DIFERENTES') {
+          iconoTipo = '🔴';
+          claseTipo = 'error';
+          titulo = 'Fecha y valor diferentes';
+        }
+
+        html += `
+          <div class="alert-item ${claseTipo}">
+            <div class="alert-header">
+              <div class="alert-icon">${iconoTipo}</div>
+              <div class="alert-meta">
+                <div class="alert-title">${titulo}</div>
+                <div class="alert-subtitle">${alerta.banco}</div>
+              </div>
+            </div>
+            <div class="alert-description">${alerta.descripcion}</div>
+            <div class="alert-details">
+              <div class="alert-detail-item">
+                <div class="alert-detail-label">Autorización</div>
+                <div class="alert-detail-value">${alerta.docPag}</div>
+              </div>
+              ${alerta.valNov !== undefined ? `
+              <div class="alert-detail-item">
+                <div class="alert-detail-label">Valor Novasoft</div>
+                <div class="alert-detail-value">${formatearValor(alerta.valNov)}</div>
+              </div>
+              ` : ''}
+              ${alerta.valBanco !== undefined ? `
+              <div class="alert-detail-item">
+                <div class="alert-detail-label">Valor ${alerta.banco}</div>
+                <div class="alert-detail-value">${formatearValor(alerta.valBanco)}</div>
+              </div>
+              ` : ''}
+              ${alerta.diferencia !== undefined ? `
+              <div class="alert-detail-item">
+                <div class="alert-detail-label">Diferencia</div>
+                <div class="alert-detail-value" style="color: var(--accent-warm);">${formatearValor(alerta.diferencia)}</div>
+              </div>
+              ` : ''}
+              ${alerta.fechaNovFormato !== undefined ? `
+              <div class="alert-detail-item">
+                <div class="alert-detail-label">Fecha Novasoft</div>
+                <div class="alert-detail-value">${formatearFechaUI(alerta.fechaNovFormato)}</div>
+              </div>
+              ` : ''}
+              ${alerta.fechaBancoFormato !== undefined ? `
+              <div class="alert-detail-item">
+                <div class="alert-detail-label">Fecha ${alerta.banco}</div>
+                <div class="alert-detail-value">${formatearFechaUI(alerta.fechaBancoFormato)}</div>
+              </div>
+              ` : ''}
+              ${alerta.fechaNovRaw !== undefined ? `
+              <div class="alert-detail-item">
+                <div class="alert-detail-label">Valor Raw Novasoft</div>
+                <div class="alert-detail-value">${alerta.fechaNovRaw}</div>
+              </div>
+              ` : ''}
+              ${alerta.fechaBancoRaw !== undefined ? `
+              <div class="alert-detail-item">
+                <div class="alert-detail-label">Valor Raw ${alerta.banco}</div>
+                <div class="alert-detail-value">${alerta.fechaBancoRaw}</div>
+              </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      });
+
+      html += '</div>';
+      return html;
+    }
+
+    function cambiarTab(tabId) {
+      state.currentTab = tabId;
+
+      // Actualizar botones de tab
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      event.target.closest('.tab').classList.add('active');
+
+      // Actualizar contenido
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+    }
+
+    // ============== EXPORTACIÓN A EXCEL ==============
+    
+    function exportarExcel() {
+      try {
+        const workbook = XLSX.utils.book_new();
+
+        // Hoja 1: Resumen
+        const totalOK = 
+          state.results.davivienda.filter(r => r.estado === 'OK').length +
+          state.results.qr.filter(r => r.estado === 'OK').length +
+          state.results.occidente.filter(r => r.estado === 'OK').length;
+
+        const totalNoEncontrados =
+          state.results.davivienda.filter(r => r.estado === 'NO_ENCONTRADO').length +
+          state.results.qr.filter(r => r.estado === 'NO_ENCONTRADO').length +
+          state.results.occidente.filter(r => r.estado === 'NO_ENCONTRADO').length;
+
+        const totalFechaDiferente =
+          state.results.davivienda.filter(r => r.estado === 'FECHA_DIFERENTE').length +
+          state.results.qr.filter(r => r.estado === 'FECHA_DIFERENTE').length +
+          state.results.occidente.filter(r => r.estado === 'FECHA_DIFERENTE').length;
+
+        const totalValorDiferente =
+          state.results.davivienda.filter(r => r.estado === 'VALOR_DIFERENTE').length +
+          state.results.qr.filter(r => r.estado === 'VALOR_DIFERENTE').length +
+          state.results.occidente.filter(r => r.estado === 'VALOR_DIFERENTE').length;
+
+        const totalFechaNoParseable =
+          state.results.davivienda.filter(r => r.estado === 'FECHA_NO_PARSEABLE').length +
+          state.results.qr.filter(r => r.estado === 'FECHA_NO_PARSEABLE').length +
+          state.results.occidente.filter(r => r.estado === 'FECHA_NO_PARSEABLE').length;
+
+        const totalAmbosDifferent =
+          state.results.davivienda.filter(r => r.estado === 'FECHA_Y_VALOR_DIFERENTES').length +
+          state.results.qr.filter(r => r.estado === 'FECHA_Y_VALOR_DIFERENTES').length +
+          state.results.occidente.filter(r => r.estado === 'FECHA_Y_VALOR_DIFERENTES').length;
+
+        const totalRegistros = totalOK + totalNoEncontrados + totalFechaDiferente + totalValorDiferente + totalFechaNoParseable + totalAmbosDifferent;
+
+        const resumenData = [
+          ['SICC - ELECTROBELLO S.A.S.', 'REPORTE DE CONCILIACIÓN'],
+          ['Fecha:', new Date().toLocaleDateString('es-CO')],
+          [],
+          ['MÉTRICAS GENERALES', ''],
+          ['Registros Conciliados OK', totalOK],
+          ['Registros con Fecha Diferente', totalFechaDiferente],
+          ['Registros con Valor Diferente', totalValorDiferente],
+          ['Registros con Fecha y Valor Diferentes', totalAmbosDifferent],
+          ['Registros con Fecha No Parseable', totalFechaNoParseable],
+          ['Registros No Encontrados', totalNoEncontrados],
+          ['Total Registros Procesados', totalRegistros],
+          [],
+          ['DISTRIBUCIÓN POR BANCO', ''],
+          ['Davivienda', state.results.davivienda.length],
+          ['QR', state.results.qr.length],
+          ['Occidente', state.results.occidente.length]
+        ];
+
+        const resumenSheet = XLSX.utils.aoa_to_sheet(resumenData);
+        resumenSheet['!cols'] = [{ wch: 30 }, { wch: 20 }];
+        XLSX.utils.book_append_sheet(workbook, resumenSheet, 'Resumen');
+
+        // Hoja 2: Conciliados OK
+        const conciliadosOk = [];
+        conciliadosOk.push(['#', 'Banco', 'Autorización', 'Fecha Novasoft', 'Fecha Banco', 'Valor', 'Estado']);
+        
+        let contOk = 1;
+        state.results.davivienda.filter(r => r.estado === 'OK').forEach(r => {
+          conciliadosOk.push([contOk++, 'Davivienda', r.docPag, formatearFechaUI(normalizarFecha(r.fechaNov)), formatearFechaUI(normalizarFecha(r.fechaBanco)), r.valNov, 'OK']);
+        });
+        state.results.qr.filter(r => r.estado === 'OK').forEach(r => {
+          conciliadosOk.push([contOk++, 'QR', r.docPag, formatearFechaUI(normalizarFecha(r.fechaNov)), formatearFechaUI(normalizarFecha(r.fechaBanco)), r.valNov, 'OK']);
+        });
+        state.results.occidente.filter(r => r.estado === 'OK').forEach(r => {
+          conciliadosOk.push([contOk++, 'Occidente', r.docPag, formatearFechaUI(normalizarFecha(r.fechaNov)), formatearFechaUI(normalizarFecha(r.fechaBanco)), r.valNov, 'OK']);
+        });
+
+        const okSheet = XLSX.utils.aoa_to_sheet(conciliadosOk);
+        okSheet['!cols'] = [{ wch: 5 }, { wch: 15 }, { wch: 15 }, { wch: 12 }, { wch: 12 }, { wch: 15 }, { wch: 10 }];
+        XLSX.utils.book_append_sheet(workbook, okSheet, 'Conciliados OK');
+
+        // Hoja 3: Alertas
+        const alertasData = [];
+        alertasData.push(['Tipo', 'Banco', 'Autorización', 'Descripción', 'Fecha Novasoft', 'Fecha Banco', 'Valor Novasoft', 'Valor Banco', 'Diferencia']);
+        
+        state.results.alerts.forEach(alerta => {
+          alertasData.push([
+            alerta.tipo,
+            alerta.banco,
+            alerta.docPag,
+            alerta.descripcion,
+            alerta.fechaNovFormato ? formatearFechaUI(alerta.fechaNovFormato) : '',
+            alerta.fechaBancoFormato ? formatearFechaUI(alerta.fechaBancoFormato) : '',
+            alerta.valNov || '',
+            alerta.valBanco || '',
+            alerta.diferencia || ''
+          ]);
+        });
+
+        const alertasSheet = XLSX.utils.aoa_to_sheet(alertasData);
+        alertasSheet['!cols'] = [{ wch: 20 }, { wch: 15 }, { wch: 15 }, { wch: 30 }, { wch: 12 }, { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 15 }];
+        XLSX.utils.book_append_sheet(workbook, alertasSheet, 'Alertas');
+
+        // Descargar
+        XLSX.writeFile(workbook, `SICC_Conciliacion_${new Date().toISOString().split('T')[0]}.xlsx`);
+      } catch (error) {
+        alert('Error al exportar: ' + error.message);
+      }
+    }
+
+    function limpiarFormulario() {
+      // Reinicializar estado
+      state.files = { novasoft: null, davivienda: null, qr: null, occidente: null };
+      state.data = { novasoft: [], davivienda: [], qr: [], occidente: [] };
+      state.results = { davivienda: [], qr: [], occidente: [], alerts: [] };
+      state.headers = { novasoft: {}, davivienda: {}, qr: {}, occidente: {} };
+
+      // Limpiar UI
+      ['novasoft', 'davivienda', 'qr', 'occidente'].forEach(tipo => {
+        const card = document.getElementById(`card-${tipo}`);
+        const status = document.getElementById(`status-${tipo}`);
+        const icon = document.getElementById(`icon-${tipo}`);
+        const input = document.getElementById(`input-${tipo}`);
+
+        card.classList.remove('loaded', 'error', 'loading');
+        status.innerHTML = '';
+        icon.innerHTML = '+';
+        input.value = '';
+      });
+
+      document.getElementById('tabs').innerHTML = '';
+      document.getElementById('tabs-content').innerHTML = '';
+      document.getElementById('execute-btn').disabled = true;
+      document.getElementById('execute-btn').textContent = 'Cargar los 4 archivos primero';
+    }
+
+    // ============== EVENT LISTENERS ==============
+    
+    document.getElementById('input-novasoft').addEventListener('change', crearManejadorCarga('novasoft'));
+    document.getElementById('input-davivienda').addEventListener('change', crearManejadorCarga('davivienda'));
+    document.getElementById('input-qr').addEventListener('change', crearManejadorCarga('qr'));
+    document.getElementById('input-occidente').addEventListener('change', crearManejadorCarga('occidente'));
+
+    document.getElementById('execute-btn').addEventListener('click', () => {
+      if (!document.getElementById('execute-btn').disabled) {
+        ejecutarConciliacion();
+      }
+    });
+
+    // Drag and drop
+    ['novasoft', 'davivienda', 'qr', 'occidente'].forEach(tipo => {
+      const card = document.getElementById(`card-${tipo}`);
+      const input = document.getElementById(`input-${tipo}`);
+
+      card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        card.style.borderColor = 'var(--accent)';
+        card.style.background = 'rgba(0, 212, 170, 0.1)';
+      });
+
+      card.addEventListener('dragleave', () => {
+        card.style.borderColor = '';
+        card.style.background = '';
+      });
+
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        card.style.borderColor = '';
+        card.style.background = '';
+        input.files = e.dataTransfer.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+
+    // Inicialización
+    verificarBotomEjecutar();
+  </script>
+</body>
+</html>
